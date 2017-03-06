@@ -62,13 +62,12 @@ Change directory to the nginx folder where the nginx.conf file is:
 
 Open nginx.conf in a text editor such as "Vi" or "Nano", delete the contents and replace with this: 
 
-`
-user nginx;
-worker_processes 1;
-error_log	/var/log/nginx/error.log warn;
-pid 	/var/run/nginx.pid;
+    user nginx;
+    worker_processes 1;
+    error_log	/var/log/nginx/error.log warn;
+    pid 	/var/run/nginx.pid;
 
-events { 
+    events { 
 worker_connections 1024;
 }
 http{
@@ -82,9 +81,9 @@ server{
 		proxy_pass http://servers;
 	}
 }
-}
-`
-Restart the nginx container to apply changes:  
+}  
+
+Restart the NGINX container to apply changes:  
 
 `docker container restart nginx-lb`  
 
