@@ -68,21 +68,23 @@ Open nginx.conf in a text editor such as "Vi" or "Nano", delete the contents and
     pid 	/var/run/nginx.pid;
 
     events { 
-worker_connections 1024;
-}
-http{
-	upstream servers {
-	server 172.xx.xx.xx:8080;
-	server 172.xx.xx.xx:8080;
-}
-server{
-	listen 80;
-	location / {
-		proxy_pass http://servers;
-	}
-}
-}  
+     worker_connections 1024;
+    }
+    
+    http{
+        upstream servers {
+            server 172.xx.xx.xx:8080;
+            server 172.xx.xx.xx:8080;
+        }
 
+        server{
+            listen 80;
+            location / {
+                proxy_pass http://servers;
+            }
+        }
+    }  
+  
 Restart the NGINX container to apply changes:  
 
 `docker container restart nginx-lb`  
