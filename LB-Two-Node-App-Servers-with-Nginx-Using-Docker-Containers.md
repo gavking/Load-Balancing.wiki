@@ -1,14 +1,10 @@
-Setting up two Node.js servers that are load balanced using NGINX in Docker  
+These are instructions on how I set up two Node.js servers that are load balanced by an NGINX server using Docker Containers.
 
-This was performed on a Windows 10 host running the Docker Toolbox which runs docker insde a linux VM Host, referred to here as "VM-HOST".
-
-## Resources  
-
-https://www.youtube.com/watch?v=XdHrywooTi0  
+This was performed on a Windows 10 Home host with the Docker Toolbox installed. In this setup Docker runs inside a VirtualBox Linux host. For the purposes of this article we will name this virtual host the "VM-HOST".
 
 ## Create two Node containers  
 
-Followed the instructions from here:  
+I followed the instructions from here to create a Node Web App inside a Docker Container:  
 
 https://nodejs.org/en/docs/guides/nodejs-docker-webapp/  
 
@@ -16,19 +12,23 @@ https://nodejs.org/en/docs/guides/nodejs-docker-webapp/
 
 `docker build -t node-web-app .`  
 
-Run the image to test:  
+To test the image create a container and forward port 8080 from the host:  
 
 `docker run -p 8080:8080 -d --name some-name node-web-app`
 
-Enter the container to test:  
-
-`$ docker exec -it <container id> /bin/bash`  
+You should now be able to open a web browser and go to http://HOST-VM-IP:8080, and see "Hello World".
 
 Create the node image as above and call it node-web-app. Note that the Node Server we created is listening on Port 8080. We exposed port 8080 on the container to VM-HOST when we created the image. Create two containers from the node-web-app image, making sure to give them different names e.g. node-app1, node-app2:  
 
 `docker run -d --name (node-app1 or node-app2) node-web-app`  
 
-Because of the way we created the app in node, to see the difference between the two servers, I went into the node-app2 and edited the server.js file so the “Hello World” message read “Hello World from App Server 2”. This way every time you reload the page you can see that the load balancer is routing to a different node server. App Server 1 will show “Hello World” and App Server 2 will show “Hello World from App Server 2”.  Ensure you restart the node server to apply changes:  
+I went into the node-app2 and edited the server.js file so the “Hello World” message read “Hello World from App Server 2”.  
+
+`$ docker exec -it <container id> /bin/bash`
+
+This will enable us to test that the servers are actually being load balanced. When the LB routes to node-app1 we will see “Hello World” and when it routes to node-app2 we will see “Hello World from App Server 2”.  
+
+Restart the node server to apply the changes tp server.js:  
 
 `docker container restart node-app2`  
 
