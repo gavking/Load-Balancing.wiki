@@ -6,7 +6,7 @@ This was performed on a Windows 10 host running the Docker Toolbox which runs do
 
 https://www.youtube.com/watch?v=XdHrywooTi0  
 
-## Create the two Node containers  
+## Create two Node containers  
 
 Followed the instructions from here:  
 
@@ -34,7 +34,7 @@ Because of the way we created the app in node, to see the difference between the
 
 Note by default the two Node containers and the NGINX container will be on the same default Docker Network so they should all be able to communicate.  
 
-## Create the NGINX container  
+## Create an NGINX container  
 
 Create a new container from the official image on Docker Hub and call it nginx-lb, also forward port 80 to the host vm port 80. This way we can access the server from the http://VM-HOST-IP:80, which we can also do to test it is ok:  
  
@@ -42,7 +42,7 @@ Create a new container from the official image on Docker Hub and call it nginx-l
 
 ## Edit the NGINX conf file to set up Load Balancing  
 
-First get the IP addresses for the two Node containers, which in this case were 172.17.0.2(3):  
+First get the IP addresses for the two Node containers:  
 
 `docker inspect container_name`  
 
@@ -89,10 +89,10 @@ Restart the NGINX container to apply changes:
 
 `docker container restart nginx-lb`  
 
-** Testing it all Works
+## Testing it all Works
 
-If you don't know it already, get the IP of the VM-HOST:  
+If you don't know it already, get the IP of VM-HOST:  
 
 `docker-machine ls`
 
-Open a web browser and navigate to the http://VM-HOST-IP:80 (e.g. 192.168.xx.xx:80). You should now see that refreshing the page alternates between the content from App Server 1 which will show “Hello World” and that from App Server 2 which will show “Hello World from App Server 2”.
+Open a web browser and navigate to the http://VM-HOST-IP:80 (e.g. 192.xx.xx.xx:80). You should see the content from node-app1, "Hello World". If you refresh the page you should then see content from node-app2, “Hello World from App Server 2”. Refreshing the page alternates between the content because by default NGINX uses the round-robin algorithm for load-balancing.
