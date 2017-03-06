@@ -4,21 +4,23 @@ This was performed on a Windows 10 Home host with the Docker Toolbox installed. 
 
 ## Create two Node containers  
 
-I followed the instructions from here to create a Node Web App inside a Docker Container:  
+I followed the instructions from here to create a Node Web Application inside a Docker Container:  
 
 https://nodejs.org/en/docs/guides/nodejs-docker-webapp/  
 
-... except I used an alternate build command to create the image “node-web-app”:  
+... except I used an alternate build command to create an image called “node-web-app”:  
 
 `docker build -t node-web-app .`  
 
-To test the image create a container and forward port 8080 from the host:  
+To test the image we can create a container and forward port 8080 from host to the container:  
 
 `docker run -p 8080:8080 -d --name some-name node-web-app`
 
-You should now be able to open a web browser and go to http://HOST-VM-IP:8080, and see "Hello World".
+You should now be able to open a web browser and go to http://HOST-VM-IP:8080, and see "Hello World". Run `docker-machine ls` to get the IP for VM-HOST if you don't know it already.
 
-Create the node image as above and call it node-web-app. Note that the Node Server we created is listening on Port 8080. We exposed port 8080 on the container to VM-HOST when we created the image. Create two containers from the node-web-app image, making sure to give them different names e.g. node-app1, node-app2:  
+Just to clarify the Port situation. Note that the Node Application Server we created is listening on Port 8080 and when we created the docker image we exposed port 8080 on the container. When we setup the NGINX Load Balancer we will point it to port 8080 on the Node Containers. The two Node containers and the NGINX container will be on the same default Docker Network so they should all be able to communicate.  
+
+Create two containers from the node-web-app image, making sure to give them different names e.g. node-app1, node-app2:  
 
 `docker run -d --name (node-app1 or node-app2) node-web-app`  
 
@@ -26,13 +28,11 @@ I went into the node-app2 and edited the server.js file so the “Hello World”
 
 `$ docker exec -it <container id> /bin/bash`
 
-This will enable us to test that the servers are actually being load balanced. When the LB routes to node-app1 we will see “Hello World” and when it routes to node-app2 we will see “Hello World from App Server 2”.  
+This will enable us to test that the servers are actually being load balanced. When NGINX routes to node-app1 we will see “Hello World” and when it routes to node-app2 we will see “Hello World from App Server 2”.  
 
-Restart the node server to apply the changes tp server.js:  
+Restart node-app2 to apply the changes to server.js:  
 
 `docker container restart node-app2`  
-
-Note by default the two Node containers and the NGINX container will be on the same default Docker Network so they should all be able to communicate.  
 
 ## Create an NGINX container  
 
@@ -46,7 +46,7 @@ First get the IP addresses for the two Node containers:
 
 `docker inspect container_name`  
 
-Open a terminal inside the container niginx-lb:  
+Open a terminal inside the container nginx-lb:  
 
 `docker exec -it nginx-lb /bin/bash`  
 
@@ -60,7 +60,7 @@ Change directory to the nginx folder where the nginx.conf file is:
 
 `cp nginx.conf ./backup` 
 
-Open nginx.conf in a text editor such as "Vi" or "Nano", delete the contents and replace with this: 
+Open nginx.conf in a text editor such as "Vi" or "Nano", delete its contents and replace with this ensuring you replace the IP's of the two upstream servers with those for your Node containers: 
 
     user nginx;
     worker_processes 1;
